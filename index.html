@@ -162,7 +162,7 @@
 
   <script>
     const SUPABASE_URL = 'https://yopovsjmincfrjbdjqoa.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_uSe9Hc4sQQpw5hNk6_YgbW_DEwGzME_';
+    const SUPABASE_ANON_KEY = 'EyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlvcG92c2ptaW5jZnJqYmRqcW9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNjYzMDYsImV4cCI6MjExMzg0MjMwNn0.ufgHnBAMtWjFJaWdnEtyhNGXb2rFdxQRvHIzcxRPqSo';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ROLE_LABELS = {
@@ -209,7 +209,8 @@
         return;
       }
       currentUser = session.user;
-      const { data: profile } = await sb.from('profiles').select('role').eq('id', currentUser.id).maybeSingle();
+      const { data: profile, error: profileErr } = await sb.from('profiles').select('role').eq('id', currentUser.id).maybeSingle();
+      if (profileErr) showMsg('خطا در خواندن نقش: ' + profileErr.message, 'err');
       currentRole = ['admin', 'partner', 'secretary', 'technician'].includes(profile?.role) ? profile.role : 'technician';
 
       document.getElementById('authCard').style.display = 'none';
