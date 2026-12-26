@@ -30,7 +30,29 @@
     .msg{padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;display:none}.msg.show{display:block}
     .msg.ok{background:rgba(34,197,94,.18);border:1px solid var(--ok)}.msg.err{background:rgba(239,68,68,.18);border:1px solid #ef4444}
     .row-actions{display:flex;gap:6px;flex-wrap:wrap}
-    @media print{header,.tabs,.no-print,button{display:none!important}body,.card{background:#fff;color:#000;border:0}}
+
+    /* پیش‌نمایش فاکتور */
+    .modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(2,6,23,.82);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+    .modal-backdrop.open{display:flex}
+    .modal-box{width:100%;max-width:820px;max-height:92vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:16px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+    .inv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:14px}
+    .inv-meta{font-size:13px;color:#334155;line-height:1.8}
+    .inv-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;background:#f1f5f9;padding:12px;border-radius:12px;margin-bottom:14px}
+    .inv-controls label{color:#334155}
+    .inv-controls input,.inv-controls select{background:#fff;color:#0f172a;border-color:#cbd5e1}
+    .inv-table th,.inv-table td{border-bottom:1px solid #cbd5e1;color:#0f172a}
+    .inv-summary{margin-top:14px;margin-right:auto;max-width:360px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;font-size:14px}
+    .inv-sum-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #cbd5e1}
+    .inv-sum-row:last-child{border-bottom:0;font-weight:800;font-size:16px;padding-top:8px}
+    .inv-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+
+    @media print{
+      body{background:#fff!important;color:#000!important}
+      header,.container,.no-print{display:none!important}
+      .modal-backdrop{position:static!important;display:block!important;background:none!important;padding:0!important;overflow:visible!important}
+      .modal-box{max-height:none!important;overflow:visible!important;box-shadow:none!important;border-radius:0!important;padding:0!important;max-width:none!important}
+      .inv-controls,.inv-actions{display:none!important}
+    }
   </style>
 </head>
 <body>
@@ -40,7 +62,7 @@
       <div class="sub" id="userInfo">در حال بررسی وضعیت...</div>
     </div>
     <div class="row-actions no-print">
-      <button class="secondary" onclick="window.print()">چاپ / PDF</button>
+      <button class="secondary" onclick="openInvoicePreview()">پیش‌نمایش / چاپ فاکتور</button>
       <button class="secondary" onclick="logout()">خروج</button>
     </div>
   </header>
@@ -159,6 +181,69 @@
       </div>
     </section>
   </main>
+
+  <!-- مودال پیش‌نمایش فاکتور قبل از چاپ -->
+  <div id="invoiceModal" class="modal-backdrop" onclick="if(event.target===this) closeInvoicePreview()">
+    <div class="modal-box">
+      <div class="inv-head">
+        <div>
+          <h2 style="margin:0">پیش‌نمایش فاکتور سرویس و نگهداری</h2>
+          <div class="inv-meta">فارتک آسانسور (Fartak Elevator)</div>
+        </div>
+        <div class="inv-meta" style="text-align:left">
+          <div>شماره فاکتور: <strong id="inv_no">-</strong></div>
+          <div>تاریخ صدور: <strong id="inv_date">-</strong></div>
+        </div>
+      </div>
+
+      <div class="inv-controls">
+        <div>
+          <label>انتخاب پروژه / ساختمان</label>
+          <select id="inv_building" onchange="renderInvoicePreview()"></select>
+        </div>
+        <div>
+          <label>مانده / بدهی قبلی (تومان)</label>
+          <input id="inv_prev" type="number" value="0" oninput="renderInvoicePreview()" />
+        </div>
+        <div>
+          <label>تخفیف (تومان)</label>
+          <input id="inv_discount" type="number" min="0" value="0" oninput="renderInvoicePreview()" />
+        </div>
+        <div>
+          <label>مالیات / ارزش افزوده (%)</label>
+          <input id="inv_vat" type="number" min="0" max="100" step="0.5" value="0" oninput="renderInvoicePreview()" />
+        </div>
+      </div>
+
+      <div class="inv-meta" id="inv_building_info" style="margin-bottom:10px"></div>
+
+      <div class="table-wrap">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>تاریخ</th>
+              <th>شرح</th>
+              <th>مبلغ (تومان)</th>
+            </tr>
+          </thead>
+          <tbody id="inv_items_body"></tbody>
+        </table>
+      </div>
+
+      <div class="inv-summary" id="inv_summary"></div>
+
+      <div style="margin-top:12px">
+        <label style="color:#334155">توضیحات فاکتور</label>
+        <input id="inv_note" placeholder="مثلاً: تسویه تا پایان ماه جاری" />
+      </div>
+
+      <div class="inv-actions">
+        <button class="secondary" onclick="closeInvoicePreview()">بستن</button>
+        <button class="ok" onclick="window.print()">چاپ / ذخیره PDF</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = 'https://yopovsjmincfrjbdjqoa.supabase.co';
@@ -287,6 +372,10 @@
       const opts = buildings.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
       document.getElementById('e_building').innerHTML = opts;
       document.getElementById('p_building').innerHTML = opts;
+      const invSel = document.getElementById('inv_building');
+      const prevVal = invSel.value;
+      invSel.innerHTML = opts;
+      if (prevVal && buildings.some((b) => String(b.id) === String(prevVal))) invSel.value = prevVal;
     }
 
     function renderBuildings() {
@@ -298,7 +387,12 @@
           <td>${fmt(b.monthly_fee || 0)}</td>
           <td><span class="badge ${b.status === 'done' ? 'ok' : 'warn'}">${b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس'}</span></td>
           <td>${b.last_service_jalali || '-'}</td>
-          <td class="no-print"><button onclick="markDone('${b.id}')">ثبت انجام</button></td>
+          <td class="no-print">
+            <div class="row-actions">
+              <button onclick="markDone('${b.id}')">ثبت انجام</button>
+              <button class="secondary" onclick="openInvoicePreview('${b.id}')">فاکتور</button>
+            </div>
+          </td>
         </tr>
       `).join('');
     }
@@ -403,6 +497,71 @@
       document.getElementById('paymentsBody').innerHTML = payments.map((p) => `
         <tr><td>${p.jalali_date || '-'}</td><td>${nameById(p.building_id)}</td><td>${fmt(p.amount)}</td><td>${p.note || ''}</td></tr>
       `).join('');
+    }
+
+    function openInvoicePreview(buildingId = null) {
+      if (!buildings.length) return showMsg('ابتدا یک ساختمان ثبت کنید.', 'err');
+      renderSelects();
+      const sel = document.getElementById('inv_building');
+      if (buildingId) sel.value = String(buildingId);
+      document.getElementById('inv_no').textContent = 'FE-' + String(Date.now()).slice(-6);
+      document.getElementById('inv_date').textContent = jalaliToday();
+      document.getElementById('invoiceModal').classList.add('open');
+      renderInvoicePreview();
+    }
+
+    function closeInvoicePreview() {
+      document.getElementById('invoiceModal').classList.remove('open');
+    }
+
+    function renderInvoicePreview() {
+      const bId = document.getElementById('inv_building').value;
+      const b = buildings.find((x) => String(x.id) === String(bId)) || buildings[0];
+      if (!b) return;
+
+      const fee = Number(b.monthly_fee || 0);
+      const bExtras = extras.filter((e) => String(e.building_id) === String(b.id));
+      const extrasSum = bExtras.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      const prevBalance = Number(document.getElementById('inv_prev').value || 0);
+      const discount = Number(document.getElementById('inv_discount').value || 0);
+      const vatPct = Number(document.getElementById('inv_vat').value || 0);
+
+      const canSeePayments = canAccess('admin,partner,secretary');
+      const paidSum = canSeePayments
+        ? payments.filter((p) => String(p.building_id) === String(b.id)).reduce((s, p) => s + Number(p.amount || 0), 0)
+        : 0;
+
+      document.getElementById('inv_building_info').innerHTML =
+        `<strong>پروژه:</strong> ${b.name || '-'} | <strong>آدرس:</strong> ${b.address || '-'} | <strong>تعداد توقف:</strong> ${fmt(b.stops || 0)}`;
+
+      const rows = [
+        `<tr><td>۱</td><td>${jalaliToday()}</td><td>قرارداد ماهانه سرویس و نگهداری</td><td>${fmt(fee)}</td></tr>`,
+        ...bExtras.map((e, i) => `<tr><td>${i + 2}</td><td>${e.jalali_date || '-'}</td><td>${e.title || 'خدمت اضافه'}</td><td>${fmt(e.amount)}</td></tr>`)
+      ];
+      document.getElementById('inv_items_body').innerHTML = rows.join('');
+
+      const subtotal = fee + extrasSum;
+      const afterDiscount = Math.max(0, subtotal - discount);
+      const vatAmount = Math.round(afterDiscount * (vatPct / 100));
+      const totalPayable = afterDiscount + vatAmount + prevBalance;
+      const finalBalance = totalPayable - paidSum;
+
+      let summaryHtml = `
+        <div class="inv-sum-row"><span>جمع قرارداد و خدمات:</span><strong>${fmt(subtotal)}</strong></div>
+        <div class="inv-sum-row"><span>تخفیف:</span><strong>${fmt(discount)}</strong></div>
+        <div class="inv-sum-row"><span>مالیات (${fmt(vatPct)}%):</span><strong>${fmt(vatAmount)}</strong></div>
+        <div class="inv-sum-row"><span>مانده / بدهی قبلی:</span><strong>${fmt(prevBalance)}</strong></div>
+      `;
+      if (canSeePayments) {
+        summaryHtml += `
+          <div class="inv-sum-row"><span>واریزی‌های ثبت‌شده:</span><strong>${fmt(paidSum)}</strong></div>
+          <div class="inv-sum-row"><span>مانده قابل پرداخت:</span><strong>${fmt(finalBalance)} تومان</strong></div>
+        `;
+      } else {
+        summaryHtml += `<div class="inv-sum-row"><span>جمع کل فاکتور:</span><strong>${fmt(totalPayable)} تومان</strong></div>`;
+      }
+      document.getElementById('inv_summary').innerHTML = summaryHtml;
     }
 
     initSession();
