@@ -10,18 +10,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root{--bg:#0b1120;--card:#111827;--card-2:#1e293b;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--border:#334155;--blue:#2563eb;--navy:#0f172a}
+    :root{--bg:#0b1120;--card:#111827;--card-2:#1e293b;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--border:#334155;--blue:#2563eb;--navy:#0f172a;--sheet-bg:#14161a;--sheet-hdr:#24272e;--sheet-line:#2d313a}
     *{box-sizing:border-box;font-family:'Vazirmatn',Tahoma,sans-serif}
     body{margin:0;background:var(--bg);color:var(--text)}
     header{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .brand{font-weight:800;font-size:16px}.sub{font-size:12px;color:var(--muted)}
-    .container{max-width:1160px;margin:0 auto;padding:16px}
+    .container{max-width:1220px;margin:0 auto;padding:16px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
     .kpi{background:var(--card-2);border-radius:12px;padding:12px}.kpi .label{font-size:12px;color:var(--muted)}.kpi .val{font-size:18px;font-weight:700;margin-top:4px}
     label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
     input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:var(--text)}
-    button{border:0;border-radius:10px;padding:8px 11px;background:var(--accent);color:#06131f;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap}
+    button{border:0;border-radius:8px;padding:7px 10px;background:var(--accent);color:#06131f;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap}
     button.secondary{background:var(--card-2);color:var(--text);border:1px solid var(--border)}
     button.ok{background:var(--ok);color:#052e16}
     button.warn{background:#dc2626;color:#fff}
@@ -32,20 +32,27 @@
     .tab.active{background:var(--accent);color:#06131f;font-weight:700;border-color:var(--accent)}
     .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
 
-    /* جدول اکسل‌مانند */
+    /* ظاهر شیت تیره مشابه تصویر */
+    .sheet-wrap{overflow-x:auto;border:1px solid var(--sheet-line);border-radius:8px;background:var(--sheet-bg)}
+    table.gsheet{width:100%;border-collapse:collapse;font-size:12px;color:#e5e7eb;background:var(--sheet-bg)}
+    table.gsheet th{background:var(--sheet-hdr);color:#f3f4f6;font-weight:700;text-align:center;border:1px solid var(--sheet-line);padding:9px 8px;white-space:nowrap}
+    table.gsheet td{border:1px solid var(--sheet-line);padding:8px;text-align:center;vertical-align:middle;white-space:nowrap}
+    table.gsheet td.left-text{text-align:right}
+    table.gsheet tbody tr:hover td{background:#1c1f26}
+    table.gsheet td.num{font-variant-numeric:tabular-nums;direction:ltr}
+
+    /* جدول استاندارد برای سایر تب‌ها */
     .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
     table.excel{width:100%;border-collapse:collapse;font-size:12.5px;background:#0f172a}
     table.excel th{background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:9px 8px;text-align:right;white-space:nowrap;font-weight:800}
     table.excel td{border:1px solid #263349;padding:8px;text-align:right;vertical-align:middle}
-    table.excel tbody tr:nth-child(even){background:#131d31}
-    table.excel tbody tr:hover{background:#1b2942}
 
     .badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
     .badge.ok{background:rgba(34,197,94,.18);color:#86efac}.badge.warn{background:rgba(245,158,11,.18);color:#fde68a}.badge.err{background:rgba(239,68,68,.18);color:#fca5a5}
     .msg{padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;display:none}.msg.show{display:block}
     .msg.ok{background:rgba(34,197,94,.18);border:1px solid var(--ok)}.msg.err{background:rgba(239,68,68,.18);border:1px solid #ef4444}
     .row-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-    .op-inline{display:inline-flex;gap:6px;flex-wrap:nowrap;align-items:center;white-space:nowrap}
+    .op-inline{display:inline-flex;gap:5px;flex-wrap:nowrap;align-items:center;white-space:nowrap}
 
     /* مودال ماژول فاکتور */
     .modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.84);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto}
@@ -121,7 +128,7 @@
       <div id="tab-service-status" class="card">
         <div class="panel-head">
           <div>
-            <h3 style="margin:0">وضعیت سرویس‌ها (نمای اکسل)</h3>
+            <h3 style="margin:0">وضعیت سرویس‌ها</h3>
             <div class="sub">کلیه سرویس‌های ثبت‌شده در قراردادها؛ در صورت انجام سرویس، مبلغ آن به‌صورت خودکار در فاکتور اعمال می‌شود.</div>
           </div>
           <div class="row-actions no-print">
@@ -130,15 +137,16 @@
             <button class="secondary" onclick="goHome()">بازگشت به صفحه اصلی</button>
           </div>
         </div>
-        <div class="table-wrap">
-          <table class="excel">
+        <div class="sheet-wrap">
+          <table class="gsheet">
             <thead>
               <tr>
-                <th>ردیف</th>
-                <th>پروژه / ساختمان</th>
-                <th>آدرس</th>
-                <th>توقف</th>
-                <th>قرارداد ماهانه (تومان)</th>
+                <th>کد</th>
+                <th>نام ساختمان / پروژه</th>
+                <th>آدرس / محدوده</th>
+                <th>شماره تماس</th>
+                <th>تعداد توقف</th>
+                <th>مبلغ سرویس ماهانه (تومان)</th>
                 <th>وضعیت سرویس</th>
                 <th>آخرین سرویس</th>
                 <th>وضعیت مالی</th>
@@ -236,7 +244,7 @@
       <div id="tab-payments" class="card" style="display:none" data-roles="admin,partner,secretary">
         <div class="panel-head">
           <div>
-            <h3 style="margin:0">گزارش مالی (نمای اکسل سرویس‌ها)</h3>
+            <h3 style="margin:0">گزارش مالی</h3>
             <div class="sub">نمایش یکپارچه کلیه سرویس‌های ثبت‌شده همراه با قرارداد، واریزی‌ها، مانده حساب و ثبت واریزی جدید</div>
           </div>
           <div class="row-actions no-print">
@@ -252,17 +260,19 @@
         </div>
         <button class="ok" style="margin-bottom:14px" onclick="addPayment()">ثبت واریزی</button>
 
-        <div class="table-wrap">
-          <table class="excel">
+        <div class="sheet-wrap">
+          <table class="gsheet">
             <thead>
               <tr>
-                <th>ردیف</th>
-                <th>پروژه / ساختمان</th>
-                <th>وضعیت سرویس</th>
-                <th>تاریخ آخرین سرویس</th>
-                <th>قرارداد ماهانه (تومان)</th>
-                <th>جمع واریزی‌ها (تومان)</th>
-                <th>مانده / وضعیت مالی</th>
+                <th>کد</th>
+                <th>نام ساختمان / پروژه</th>
+                <th>آدرس / محدوده</th>
+                <th>شماره تماس</th>
+                <th>تعداد توقف</th>
+                <th>مبلغ سرویس ماهانه (تومان)</th>
+                <th>تاریخ شروع قرارداد</th>
+                <th>مبلغ کل قرارداد سالانه (تومان)</th>
+                <th>جمع واریزی / وضعیت</th>
                 <th class="no-print">عملیات</th>
               </tr>
             </thead>
@@ -399,7 +409,8 @@
     let buildings = [], extras = [], payments = [], usersList = [], invoices = [], adhocList = [], paidStatusMap = {};
     let ibItems = [], ibStatus = 'unpaid', ibNumber = 145, editingInvId = null;
 
-    const fmt = (n) => Number(n || 0).toLocaleString('fa-IR');
+    const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+    const fmtFa = (n) => Number(n || 0).toLocaleString('fa-IR');
     const jalaliToday = () => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
@@ -513,12 +524,12 @@
       const totalExtras = extras.reduce((s, e) => s + Number(e.amount || 0), 0);
       const totalAdhoc = adhocList.reduce((s, a) => s + Number(a.cost || 0), 0);
       let html = `
-        <div class="kpi"><div class="label">تعداد قراردادها</div><div class="val">${fmt(buildings.length)}</div></div>
-        <div class="kpi"><div class="label">سرویس انجام‌شده</div><div class="val">${fmt(doneCount)}</div></div>
-        <div class="kpi"><div class="label">سرویس و خرابی موردی</div><div class="val">${fmt(adhocList.length)}</div></div>
+        <div class="kpi"><div class="label">تعداد قراردادها</div><div class="val">${fmtFa(buildings.length)}</div></div>
+        <div class="kpi"><div class="label">سرویس انجام‌شده</div><div class="val">${fmtFa(doneCount)}</div></div>
+        <div class="kpi"><div class="label">سرویس و خرابی موردی</div><div class="val">${fmtFa(adhocList.length)}</div></div>
       `;
       if (canAccess('admin,partner,secretary')) {
-        html += `<div class="kpi"><div class="label">جمع قرارداد + اضافه + موردی</div><div class="val">${fmt(totalFees + totalExtras + totalAdhoc)}</div></div>`;
+        html += `<div class="kpi"><div class="label">جمع قرارداد + اضافه + موردی</div><div class="val">${fmtFa(totalFees + totalExtras + totalAdhoc)}</div></div>`;
       }
       document.getElementById('kpiGrid').innerHTML = html;
     }
@@ -537,13 +548,14 @@
         const isPaid = isBuildingPaid(b.id);
         return `
           <tr>
-            <td>${fmt(idx + 1)}</td>
-            <td><strong>${esc(b.name || '-')}</strong></td>
-            <td>${esc(b.address || '-')}</td>
-            <td>${fmt(b.stops || 0)}</td>
-            <td>${fmt(b.monthly_fee || 0)}</td>
+            <td class="num">${esc(b.code || idx + 1)}</td>
+            <td class="left-text"><strong>${esc(b.name || '-')}</strong></td>
+            <td class="left-text">${esc(b.address || '-')}</td>
+            <td class="num">${esc(b.phone || '-')}</td>
+            <td class="num">${fmt(b.stops || 0)}</td>
+            <td class="num">${fmt(b.monthly_fee || 0)}</td>
             <td><span class="badge ${isDone ? 'ok' : 'warn'}">${isDone ? 'انجام شد' : 'در انتظار سرویس'}</span></td>
-            <td>${esc(b.last_service_jalali || '-')}</td>
+            <td class="num">${esc(b.last_service_jalali || '-')}</td>
             <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'پرداخت نشده'}</span></td>
             <td class="no-print">
               <div class="op-inline">
@@ -554,43 +566,27 @@
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">سرویسی ثبت نشده است</td></tr>';
-    }
-
-    function renderContractInfo() {
-      document.getElementById('contractInfoBody').innerHTML = buildings.map((b, idx) => {
-        const isPaid = isBuildingPaid(b.id);
-        return `
-          <tr>
-            <td>${fmt(idx + 1)}</td>
-            <td><strong>${esc(b.name || '-')}</strong></td>
-            <td>${esc(b.address || '-')}</td>
-            <td>${fmt(b.stops || 0)}</td>
-            <td>${fmt(b.monthly_fee || 0)}</td>
-            <td><span class="badge ${b.status === 'done' ? 'ok' : 'warn'}">${b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس'}</span></td>
-            <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'پرداخت نشده'}</span></td>
-            <td>${esc(b.note || '-')}</td>
-          </tr>
-        `;
-      }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">قراردادی ثبت نشده است</td></tr>';
+      }).join('') || '<tr><td colspan="10" style="text-align:center;color:#9ca3af">سرویسی ثبت نشده است</td></tr>';
     }
 
     function renderPaymentsExcel() {
       if (!canAccess('admin,partner,secretary')) return;
       document.getElementById('paymentsExcelBody').innerHTML = buildings.map((b, idx) => {
         const fee = Number(b.monthly_fee || 0);
+        const annual = fee * 12;
         const paid = paidSumByBuilding(b.id);
         const isPaid = isBuildingPaid(b.id);
-        const rem = Math.max(0, fee - paid);
         return `
           <tr>
-            <td>${fmt(idx + 1)}</td>
-            <td><strong>${esc(b.name || '-')}</strong></td>
-            <td><span class="badge ${b.status === 'done' ? 'ok' : 'warn'}">${b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس'}</span></td>
-            <td>${esc(b.last_service_jalali || '-')}</td>
-            <td>${fmt(fee)}</td>
-            <td>${fmt(paid)}</td>
-            <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'مانده: ' + fmt(rem)}</span></td>
+            <td class="num">${esc(b.code || idx + 1)}</td>
+            <td class="left-text"><strong>${esc(b.name || '-')}</strong></td>
+            <td class="left-text">${esc(b.address || '-')}</td>
+            <td class="num">${esc(b.phone || '-')}</td>
+            <td class="num">${fmt(b.stops || 0)}</td>
+            <td class="num">${fmt(fee)}</td>
+            <td class="num">${esc(b.contract_start_jalali || b.last_service_jalali || '-')}</td>
+            <td class="num">${fmt(annual)}</td>
+            <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'واریزی: ' + fmt(paid)}</span></td>
             <td class="no-print">
               <div class="op-inline">
                 <button class="ok" onclick="markFinancialPaid('${b.id}')">پرداخت شد</button>
@@ -599,7 +595,25 @@
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">سرویسی ثبت نشده است</td></tr>';
+      }).join('') || '<tr><td colspan="10" style="text-align:center;color:#9ca3af">سرویسی ثبت نشده است</td></tr>';
+    }
+
+    function renderContractInfo() {
+      document.getElementById('contractInfoBody').innerHTML = buildings.map((b, idx) => {
+        const isPaid = isBuildingPaid(b.id);
+        return `
+          <tr>
+            <td>${fmtFa(idx + 1)}</td>
+            <td><strong>${esc(b.name || '-')}</strong></td>
+            <td>${esc(b.address || '-')}</td>
+            <td>${fmtFa(b.stops || 0)}</td>
+            <td>${fmtFa(b.monthly_fee || 0)}</td>
+            <td><span class="badge ${b.status === 'done' ? 'ok' : 'warn'}">${b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس'}</span></td>
+            <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'پرداخت نشده'}</span></td>
+            <td>${esc(b.note || '-')}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">قراردادی ثبت نشده است</td></tr>';
     }
 
     async function toggleServiceStatus(id, nextStatus) {
@@ -668,11 +682,11 @@
     function renderAdhoc() {
       document.getElementById('adhocBody').innerHTML = adhocList.map((a, idx) => `
         <tr>
-          <td>${fmt(idx + 1)}</td>
+          <td>${fmtFa(idx + 1)}</td>
           <td>${esc(a.date)}</td>
           <td><strong>${esc(a.project)}</strong></td>
           <td>${esc(a.desc)}</td>
-          <td>${fmt(a.cost)}</td>
+          <td>${fmtFa(a.cost)}</td>
           <td><span class="badge ${a.status === 'done' ? 'ok' : 'warn'}">${a.status === 'done' ? 'انجام شد' : 'در انتظار'}</span></td>
           <td class="no-print"><div class="op-inline"><button class="secondary" onclick="toggleAdhocStatus('${a.id}')">${a.status === 'done' ? 'در انتظار' : 'انجام شد'}</button><button class="warn" onclick="deleteAdhoc('${a.id}')">حذف</button></div></td>
         </tr>
@@ -723,10 +737,10 @@
 
     function exportExcelCSV(mode) {
       const rows = mode === 'payments'
-        ? [['ردیف', 'پروژه', 'وضعیت سرویس', 'آخرین سرویس', 'قرارداد ماهانه', 'جمع واریزی', 'وضعیت مالی'],
-           ...buildings.map((b, i) => [i + 1, b.name, b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس', b.last_service_jalali || '-', b.monthly_fee || 0, paidSumByBuilding(b.id), isBuildingPaid(b.id) ? 'پرداخت شد' : 'پرداخت نشده'])]
-        : [['ردیف', 'پروژه', 'آدرس', 'توقف', 'قرارداد ماهانه', 'وضعیت سرویس', 'آخرین سرویس', 'وضعیت مالی'],
-           ...buildings.map((b, i) => [i + 1, b.name, b.address || '-', b.stops || 0, b.monthly_fee || 0, b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس', b.last_service_jalali || '-', isBuildingPaid(b.id) ? 'پرداخت شد' : 'پرداخت نشده'])];
+        ? [['کد', 'نام ساختمان / پروژه', 'آدرس / محدوده', 'شماره تماس', 'تعداد توقف', 'مبلغ سرویس ماهانه (تومان)', 'تاریخ شروع قرارداد', 'مبلغ کل قرارداد سالانه (تومان)', 'جمع واریزی'],
+           ...buildings.map((b, i) => [b.code || i + 1, b.name, b.address || '-', b.phone || '-', b.stops || 0, b.monthly_fee || 0, b.contract_start_jalali || b.last_service_jalali || '-', Number(b.monthly_fee || 0) * 12, paidSumByBuilding(b.id)])]
+        : [['کد', 'نام ساختمان / پروژه', 'آدرس / محدوده', 'شماره تماس', 'تعداد توقف', 'مبلغ سرویس ماهانه (تومان)', 'وضعیت سرویس', 'آخرین سرویس', 'وضعیت مالی'],
+           ...buildings.map((b, i) => [b.code || i + 1, b.name, b.address || '-', b.phone || '-', b.stops || 0, b.monthly_fee || 0, b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس', b.last_service_jalali || '-', isBuildingPaid(b.id) ? 'پرداخت شد' : 'پرداخت نشده'])];
       const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -812,8 +826,8 @@
     }
     function renderIBItems() {
       document.getElementById('ib_items').innerHTML = ibItems.map((it, i) => `
-        <div class="kv"><div><strong>${esc(it.name)}</strong><div class="sub">${fmt(it.qty)} ${esc(it.unit)} × ${fmt(it.price)} ریال</div></div>
-        <div class="row-actions"><strong>${fmt(Math.max(0, it.qty * it.price - it.discount))} ریال</strong><button class="warn" style="padding:4px 8px" onclick="ibItems.splice(${i},1);renderIBItems();calcIB()">✕</button></div></div>
+        <div class="kv"><div><strong>${esc(it.name)}</strong><div class="sub">${fmtFa(it.qty)} ${esc(it.unit)} × ${fmtFa(it.price)} ریال</div></div>
+        <div class="row-actions"><strong>${fmtFa(Math.max(0, it.qty * it.price - it.discount))} ریال</strong><button class="warn" style="padding:4px 8px" onclick="ibItems.splice(${i},1);renderIBItems();calcIB()">✕</button></div></div>
       `).join('');
     }
     function calcIB() {
@@ -827,10 +841,10 @@
       const checkPaid = Number(document.getElementById('ib_check').value || 0);
       const cashPaid = Number(document.getElementById('ib_cash').value || 0);
       const payable = Math.max(0, totalAll - docDisc - roundAmt - checkPaid - cashPaid);
-      document.getElementById('ib_sub').textContent = `${fmt(sub)} ریال`;
-      document.getElementById('ib_item_disc').textContent = `${fmt(itemDisc)} ریال`;
-      document.getElementById('ib_after_vat').textContent = `${fmt(totalAll)} ریال`;
-      document.getElementById('ib_payable').textContent = `${fmt(payable)} ریال`;
+      document.getElementById('ib_sub').textContent = `${fmtFa(sub)} ریال`;
+      document.getElementById('ib_item_disc').textContent = `${fmtFa(itemDisc)} ریال`;
+      document.getElementById('ib_after_vat').textContent = `${fmtFa(totalAll)} ریال`;
+      document.getElementById('ib_payable').textContent = `${fmtFa(payable)} ریال`;
       return { sub, itemDisc, vatPct, vatAmt, totalAll, docDisc, roundAmt, checkPaid, cashPaid, payable };
     }
     function saveInvoiceRecord() {
@@ -850,22 +864,22 @@
       const num = inv ? inv.number : ibNumber;
       const dt = inv ? inv.date : document.getElementById('ib_date').textContent;
       const st = inv ? inv.status : ibStatus;
-      document.getElementById('ps_title').textContent = `فاکتور شماره ${fmt(num)}#`;
+      document.getElementById('ps_title').textContent = `فاکتور شماره ${fmtFa(num)}#`;
       document.getElementById('ps_body').innerHTML = `
         <div class="p-center"><h2>پیش‌فاکتور</h2><p>فاکتور فروش کالا و خدمات</p></div>
         <div class="p-meta">
           <div><div>طرف حساب: <strong>${esc(b?.name || '-')}</strong></div><div>آدرس: ${esc(b?.address || '-')}</div></div>
-          <div style="text-align:left"><div>شماره فاکتور: <strong>${fmt(num)}</strong></div><div>تاریخ: <strong>${esc(dt)}</strong></div><div>وضعیت: <strong>${st === 'paid' ? 'تسویه شده' : 'تسویه نشده'}</strong></div></div>
+          <div style="text-align:left"><div>شماره فاکتور: <strong>${fmtFa(num)}</strong></div><div>تاریخ: <strong>${esc(dt)}</strong></div><div>وضعیت: <strong>${st === 'paid' ? 'تسویه شده' : 'تسویه نشده'}</strong></div></div>
         </div>
         <table class="p-table"><thead><tr><th>#</th><th>توضیح</th><th>تعداد</th><th>مبلغ (ریال)</th><th>تخفیف</th><th>جمع</th></tr></thead>
-        <tbody>${items.map((it, i) => `<tr><td>${fmt(i + 1)}</td><td>${esc(it.name)}</td><td>${fmt(it.qty)} ${esc(it.unit)}</td><td>${fmt(it.price)}</td><td>${fmt(it.discount)}</td><td><strong>${fmt(Math.max(0, it.qty * it.price - it.discount))}</strong></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center">موردی ثبت نشده</td></tr>'}</tbody></table>
+        <tbody>${items.map((it, i) => `<tr><td>${fmtFa(i + 1)}</td><td>${esc(it.name)}</td><td>${fmtFa(it.qty)} ${esc(it.unit)}</td><td>${fmtFa(it.price)}</td><td>${fmtFa(it.discount)}</td><td><strong>${fmtFa(Math.max(0, it.qty * it.price - it.discount))}</strong></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center">موردی ثبت نشده</td></tr>'}</tbody></table>
         <div class="p-sum">
-          <div><span>جمع</span><strong>${fmt(t.sub)} ریال</strong></div>
-          <div><span>جمع تخفیف‌ها</span><span>${fmt(t.itemDisc)} ریال</span></div>
-          <div><span>${fmt(t.vatPct)}٪ مالیات</span><span>${fmt(t.vatAmt)} ریال</span></div>
-          <div><span>تخفیف فاکتور</span><span>${fmt(t.docDisc)} ریال</span></div>
-          <div><span>کسر رند</span><span>${fmt(t.roundAmt)} ریال</span></div>
-          <div class="bold"><span>قابل پرداخت</span><span>${fmt(t.payable)} ریال</span></div>
+          <div><span>جمع</span><strong>${fmtFa(t.sub)} ریال</strong></div>
+          <div><span>جمع تخفیف‌ها</span><span>${fmtFa(t.itemDisc)} ریال</span></div>
+          <div><span>${fmtFa(t.vatPct)}٪ مالیات</span><span>${fmtFa(t.vatAmt)} ریال</span></div>
+          <div><span>تخفیف فاکتور</span><span>${fmtFa(t.docDisc)} ریال</span></div>
+          <div><span>کسر رند</span><span>${fmtFa(t.roundAmt)} ریال</span></div>
+          <div class="bold"><span>قابل پرداخت</span><span>${fmtFa(t.payable)} ریال</span></div>
         </div>
         <div style="margin-top:18px;font-size:13px">از همکاری با شما مفتخریم</div>
       `;
