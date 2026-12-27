@@ -15,13 +15,13 @@
     body{margin:0;background:var(--bg);color:var(--text)}
     header{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .brand{font-weight:800;font-size:16px}.sub{font-size:12px;color:var(--muted)}
-    .container{max-width:1080px;margin:0 auto;padding:16px}
+    .container{max-width:1120px;margin:0 auto;padding:16px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
     .kpi{background:var(--card-2);border-radius:12px;padding:12px}.kpi .label{font-size:12px;color:var(--muted)}.kpi .val{font-size:18px;font-weight:700;margin-top:4px}
     label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
     input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:var(--text)}
-    button{border:0;border-radius:10px;padding:9px 12px;background:var(--accent);color:#06131f;font-weight:700;cursor:pointer;font-size:12.5px}
+    button{border:0;border-radius:10px;padding:8px 12px;background:var(--accent);color:#06131f;font-weight:700;cursor:pointer;font-size:12.5px}
     button.secondary{background:var(--card-2);color:var(--text);border:1px solid var(--border)}
     button.ok{background:var(--ok);color:#052e16}
     button.warn{background:#dc2626;color:#fff}
@@ -30,8 +30,17 @@
     .tab{padding:9px 13px;border-radius:10px;background:var(--card-2);color:var(--muted);cursor:pointer;font-size:13px;border:1px solid transparent}
     .tab.highlight{border-color:rgba(56,189,248,.35);color:#e0f2fe}
     .tab.active{background:var(--accent);color:#06131f;font-weight:700;border-color:var(--accent)}
-    table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--border);padding:8px;text-align:right;vertical-align:middle}
-    .table-wrap{overflow-x:auto}.badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+
+    /* جدول اکسل‌مانند */
+    .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+    table.excel{width:100%;border-collapse:collapse;font-size:12.5px;background:#0f172a}
+    table.excel th{background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:9px 8px;text-align:right;white-space:nowrap;font-weight:800}
+    table.excel td{border:1px solid #263349;padding:8px;text-align:right;vertical-align:middle}
+    table.excel tbody tr:nth-child(even){background:#131d31}
+    table.excel tbody tr:hover{background:#1b2942}
+
+    .badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
     .badge.ok{background:rgba(34,197,94,.18);color:#86efac}.badge.warn{background:rgba(245,158,11,.18);color:#fde68a}.badge.err{background:rgba(239,68,68,.18);color:#fca5a5}
     .msg{padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;display:none}.msg.show{display:block}
     .msg.ok{background:rgba(34,197,94,.18);border:1px solid var(--ok)}.msg.err{background:rgba(239,68,68,.18);border:1px solid #ef4444}
@@ -40,7 +49,7 @@
     /* مودال ماژول فاکتور */
     .modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.84);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto}
     .modal-backdrop.open{display:flex}
-    .sheet-card{width:100%;max-width:760px;background:#f8fafc;color:#0f172a;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;margin:auto}
+    .sheet-card{width:100%;max-width:780px;background:#f8fafc;color:#0f172a;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;margin:auto}
     .sheet-top{background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
     .blue-banner{background:var(--blue);color:#fff;padding:16px}
     .blue-banner .sub-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;flex-wrap:wrap;gap:8px}
@@ -79,8 +88,8 @@
       <div class="sub" id="userInfo">در حال بررسی وضعیت...</div>
     </div>
     <div class="row-actions no-print">
+      <button class="secondary" onclick="goHome()">بازگشت به صفحه اصلی</button>
       <button class="secondary" onclick="openInvoiceBuilder()">فاکتور جدید / پیش‌فاکتور</button>
-      <button class="secondary" onclick="window.print()">چاپ / PDF</button>
       <button class="secondary" onclick="logout()">خروج</button>
     </div>
   </header>
@@ -98,34 +107,37 @@
     <section id="appCard" style="display:none">
       <div class="grid" id="kpiGrid"></div>
 
-      <!-- نوار پنجره‌های بالای صفحه -->
+      <!-- نوار پنجره‌های بالای صفحه (بدون تب‌های حذف‌شده) -->
       <div class="tabs no-print">
         <div class="tab highlight active" data-tab="service-status" onclick="switchTab('service-status')">وضعیت سرویس‌ها</div>
         <div class="tab highlight" data-tab="contract-info" onclick="switchTab('contract-info')">وضعیت قرارداد و اطلاعات ساختمان</div>
         <div class="tab highlight" data-tab="adhoc" onclick="switchTab('adhoc')">سرویس و خرابی‌های موردی</div>
-        <div class="tab" data-tab="buildings" onclick="switchTab('buildings')">ثبت قرارداد و ساختمان‌ها</div>
-        <div class="tab" data-tab="extras" onclick="switchTab('extras')">قطعات و خدمات اضافه</div>
         <div class="tab" data-tab="payments" onclick="switchTab('payments')" data-roles="admin,partner,secretary">واریزی‌ها و مالی</div>
-        <div class="tab" data-tab="invoices" onclick="switchTab('invoices')" data-roles="admin,partner,secretary">فاکتورها</div>
         <div class="tab" data-tab="users" onclick="switchTab('users')" data-roles="admin">مدیریت کاربران و نقش‌ها</div>
       </div>
 
-      <!-- ۱. پنجره وضعیت سرویس‌ها -->
+      <!-- ۱. پنجره وضعیت سرویس‌ها (نمایش اکسل‌مانند) -->
       <div id="tab-service-status" class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <div class="panel-head">
           <div>
-            <h3 style="margin:0">وضعیت سرویس‌ها</h3>
-            <div class="sub">مشاهده کلیه سرویس‌های ثبت‌شده در قراردادها، ثبت انجام/انتظار، وضعیت مالی و صدور فاکتور</div>
+            <h3 style="margin:0">وضعیت سرویس‌ها (نمای اکسل)</h3>
+            <div class="sub">کلیه سرویس‌های ثبت‌شده در قراردادها با امکان تغییر وضعیت، ثبت مالی و صدور فاکتور</div>
           </div>
-          <input id="statusSearch" placeholder="جستجو نام ساختمان یا آدرس..." style="max-width:260px" oninput="renderServiceStatus()" />
+          <div class="row-actions no-print">
+            <input id="statusSearch" placeholder="جستجو نام یا آدرس..." style="max-width:210px" oninput="renderServiceStatus()" />
+            <button class="ok" onclick="exportExcelCSV('service-status')">خروجی اکسل (CSV)</button>
+            <button class="secondary" onclick="goHome()">بازگشت به صفحه اصلی</button>
+          </div>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="excel">
             <thead>
               <tr>
+                <th>ردیف</th>
                 <th>پروژه / ساختمان</th>
                 <th>آدرس</th>
-                <th>قرارداد ماهانه</th>
+                <th>توقف</th>
+                <th>قرارداد ماهانه (تومان)</th>
                 <th>وضعیت سرویس</th>
                 <th>آخرین سرویس</th>
                 <th>وضعیت مالی</th>
@@ -139,63 +151,16 @@
 
       <!-- ۲. پنجره وضعیت قرارداد و اطلاعات ساختمان -->
       <div id="tab-contract-info" class="card" style="display:none">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <div class="panel-head">
           <div>
             <h3 style="margin:0">وضعیت قرارداد و اطلاعات ساختمان</h3>
-            <div class="sub">تمامی قراردادهای سرویس و نگهداری ثبت‌شده در سامانه به‌صورت خودکار در این پنجره درج می‌شوند.</div>
+            <div class="sub">ثبت قرارداد جدید و همگام‌سازی خودکار با سایر پنجره‌ها</div>
           </div>
-          <button class="ok" onclick="switchTab('buildings')">+ ثبت قرارداد جدید</button>
+          <div class="row-actions no-print">
+            <button class="secondary" onclick="goHome()">بازگشت به صفحه اصلی</button>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>نام ساختمان</th>
-                <th>آدرس</th>
-                <th>تعداد توقف</th>
-                <th>مبلغ قرارداد ماهانه (تومان)</th>
-                <th>وضعیت سرویس</th>
-                <th>وضعیت پرداخت</th>
-                <th>توضیحات</th>
-              </tr>
-            </thead>
-            <tbody id="contractInfoBody"></tbody>
-          </table>
-        </div>
-      </div>
 
-      <!-- ۳. پنجره سرویس و خرابی‌های موردی -->
-      <div id="tab-adhoc" class="card" style="display:none">
-        <h3 style="margin-top:0">ثبت سرویس و خرابی‌های موردی</h3>
-        <div class="sub" style="margin-bottom:12px">ثبت پروژه‌های موردی (خارج از قرارداد ماهانه) به همراه شرح خدمات و هزینه سرویس</div>
-        <div class="grid">
-          <div><label>نام پروژه / ساختمان موردی</label><input id="a_project" placeholder="مثلاً: ساختمان پارس یا پروژه..." /></div>
-          <div><label>شرح خدمات / نوع خرابی</label><input id="a_desc" placeholder="مثلاً: رفع خطای درب طبقه ۳ و تعویض..." /></div>
-          <div><label>هزینه سرویس (تومان)</label><input id="a_cost" type="number" min="0" step="1000" value="0" /></div>
-          <div><label>تاریخ</label><input id="a_date" placeholder="خودکار امروز" /></div>
-        </div>
-        <button class="ok" style="margin-top:12px" onclick="addAdhoc()">ثبت سرویس / خرابی موردی</button>
-
-        <div class="table-wrap" style="margin-top:16px">
-          <table>
-            <thead>
-              <tr>
-                <th>تاریخ</th>
-                <th>پروژه / ساختمان</th>
-                <th>شرح خدمات</th>
-                <th>هزینه سرویس (تومان)</th>
-                <th>وضعیت</th>
-                <th class="no-print">عملیات</th>
-              </tr>
-            </thead>
-            <tbody id="adhocBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- پنجره ثبت قرارداد و ساختمان‌ها (قبلی) -->
-      <div id="tab-buildings" class="card" style="display:none">
-        <h3 style="margin-top:0">ثبت / بروزرسانی ساختمان و قرارداد</h3>
         <div class="grid">
           <div><label>نام ساختمان</label><input id="b_name" /></div>
           <div><label>آدرس</label><input id="b_address" /></div>
@@ -210,74 +175,110 @@
           </div>
           <div><label>توضیحات</label><input id="b_note" /></div>
         </div>
-        <button style="margin-top:12px" onclick="saveBuilding()">ذخیره ساختمان و قرارداد</button>
+        <button class="ok" style="margin-top:12px" onclick="saveBuilding()">ثبت قرارداد و ساختمان</button>
 
-        <div class="table-wrap" style="margin-top:16px">
-          <table>
+        <div class="table-wrap" style="margin-top:14px">
+          <table class="excel">
             <thead>
               <tr>
-                <th>پروژه</th>
+                <th>ردیف</th>
+                <th>نام ساختمان</th>
                 <th>آدرس</th>
-                <th>توقف</th>
-                <th>قرارداد ماهانه</th>
+                <th>تعداد توقف</th>
+                <th>قرارداد ماهانه (تومان)</th>
+                <th>وضعیت سرویس</th>
+                <th>وضعیت پرداخت</th>
+                <th>توضیحات</th>
+              </tr>
+            </thead>
+            <tbody id="contractInfoBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ۳. پنجره سرویس و خرابی‌های موردی -->
+      <div id="tab-adhoc" class="card" style="display:none">
+        <div class="panel-head">
+          <div>
+            <h3 style="margin:0">سرویس و خرابی‌های موردی</h3>
+            <div class="sub">ثبت پروژه‌های موردی با شرح خدمات و هزینه سرویس</div>
+          </div>
+          <button class="secondary no-print" onclick="goHome()">بازگشت به صفحه اصلی</button>
+        </div>
+        <div class="grid">
+          <div><label>نام پروژه / ساختمان موردی</label><input id="a_project" placeholder="مثلاً: ساختمان پارس" /></div>
+          <div><label>شرح خدمات / نوع خرابی</label><input id="a_desc" placeholder="شرح خدمات انجام‌شده..." /></div>
+          <div><label>هزینه سرویس (تومان)</label><input id="a_cost" type="number" min="0" step="1000" value="0" /></div>
+          <div><label>تاریخ</label><input id="a_date" placeholder="خودکار امروز" /></div>
+        </div>
+        <button class="ok" style="margin-top:12px" onclick="addAdhoc()">ثبت سرویس / خرابی موردی</button>
+
+        <div class="table-wrap" style="margin-top:14px">
+          <table class="excel">
+            <thead>
+              <tr>
+                <th>ردیف</th>
+                <th>تاریخ</th>
+                <th>پروژه / ساختمان</th>
+                <th>شرح خدمات</th>
+                <th>هزینه سرویس (تومان)</th>
                 <th>وضعیت</th>
-                <th>آخرین سرویس</th>
                 <th class="no-print">عملیات</th>
               </tr>
             </thead>
-            <tbody id="buildingsBody"></tbody>
+            <tbody id="adhocBody"></tbody>
           </table>
         </div>
       </div>
 
-      <div id="tab-extras" class="card" style="display:none">
-        <h3 style="margin-top:0">ثبت قطعه یا اجرت اضافه</h3>
-        <div class="grid">
-          <div><label>پروژه</label><select id="e_building"></select></div>
-          <div><label>شرح</label><input id="e_title" /></div>
-          <div><label>مبلغ (تومان)</label><input id="e_amount" type="number" min="0" value="0" /></div>
-        </div>
-        <button style="margin-top:12px" onclick="addExtra()">ثبت خدمت اضافه</button>
-        <div class="table-wrap" style="margin-top:14px">
-          <table>
-            <thead><tr><th>تاریخ</th><th>پروژه</th><th>شرح</th><th>مبلغ</th></tr></thead>
-            <tbody id="extrasBody"></tbody>
-          </table>
-        </div>
-      </div>
-
+      <!-- ۴. پنجره واریزی‌ها و مالی (نمایش اکسل‌مانند کلیه سرویس‌های ثبت‌شده) -->
       <div id="tab-payments" class="card" style="display:none" data-roles="admin,partner,secretary">
-        <h3 style="margin-top:0">ثبت واریزی مشتری</h3>
-        <div class="grid">
+        <div class="panel-head">
+          <div>
+            <h3 style="margin:0">واریزی‌ها و مالی (نمای اکسل سرویس‌ها)</h3>
+            <div class="sub">نمایش یکپارچه کلیه سرویس‌های ثبت‌شده همراه با قرارداد، واریزی‌ها، مانده حساب و ثبت واریزی جدید</div>
+          </div>
+          <div class="row-actions no-print">
+            <button class="ok" onclick="exportExcelCSV('payments')">خروجی اکسل (CSV)</button>
+            <button class="secondary" onclick="goHome()">بازگشت به صفحه اصلی</button>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-bottom:14px">
           <div><label>پروژه</label><select id="p_building"></select></div>
-          <div><label>مبلغ</label><input id="p_amount" type="number" min="0" value="0" /></div>
+          <div><label>مبلغ واریزی (تومان)</label><input id="p_amount" type="number" min="0" value="0" /></div>
           <div><label>یادداشت</label><input id="p_note" /></div>
         </div>
-        <button class="ok" style="margin-top:12px" onclick="addPayment()">ثبت واریزی</button>
-        <div class="table-wrap" style="margin-top:14px">
-          <table>
-            <thead><tr><th>تاریخ</th><th>پروژه</th><th>مبلغ</th><th>یادداشت</th></tr></thead>
-            <tbody id="paymentsBody"></tbody>
+        <button class="ok" style="margin-bottom:14px" onclick="addPayment()">ثبت واریزی</button>
+
+        <div class="table-wrap">
+          <table class="excel">
+            <thead>
+              <tr>
+                <th>ردیف</th>
+                <th>پروژه / ساختمان</th>
+                <th>وضعیت سرویس</th>
+                <th>تاریخ آخرین سرویس</th>
+                <th>قرارداد ماهانه (تومان)</th>
+                <th>جمع واریزی‌ها (تومان)</th>
+                <th>مانده / وضعیت مالی</th>
+                <th class="no-print">عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsExcelBody"></tbody>
           </table>
         </div>
       </div>
 
-      <div id="tab-invoices" class="card" style="display:none" data-roles="admin,partner,secretary">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <h3 style="margin:0">آرشیو فاکتورها و پیش‌فاکتورها</h3>
-          <button class="ok" onclick="openInvoiceBuilder()">+ فاکتور جدید</button>
-        </div>
-        <div class="table-wrap" style="margin-top:12px">
-          <table>
-            <thead><tr><th>شماره</th><th>مشتری</th><th>تاریخ</th><th>وضعیت</th><th>قابل پرداخت (ریال)</th><th class="no-print">عملیات</th></tr></thead>
-            <tbody id="invoicesBody"></tbody>
-          </table>
-        </div>
-      </div>
-
+      <!-- ۵. پنجره مدیریت کاربران و نقش‌ها -->
       <div id="tab-users" class="card" style="display:none" data-roles="admin">
-        <h3 style="margin-top:0">معرفی و تعیین نقش کاربران</h3>
-        <p class="sub" style="margin-top:0">کاربر ابتدا باید یک‌بار با ایمیل خود در Authentication ثبت‌نام کرده باشد؛ سپس اینجا نقش او را تعیین کنید.</p>
+        <div class="panel-head">
+          <div>
+            <h3 style="margin:0">معرفی و تعیین نقش کاربران</h3>
+            <div class="sub">کاربر ابتدا باید یک‌بار در Authentication ثبت‌نام کرده باشد.</div>
+          </div>
+          <button class="secondary no-print" onclick="goHome()">بازگشت به صفحه اصلی</button>
+        </div>
         <div class="grid">
           <div><label>ایمیل کاربر</label><input id="u_email" type="email" placeholder="user@example.com" /></div>
           <div>
@@ -292,8 +293,8 @@
         </div>
         <button class="ok" style="margin-top:12px" onclick="assignRoleByEmail()">ثبت / تغییر نقش</button>
 
-        <div class="table-wrap" style="margin-top:16px">
-          <table>
+        <div class="table-wrap" style="margin-top:14px">
+          <table class="excel">
             <thead><tr><th>ایمیل</th><th>نقش فعلی</th><th>تغییر سریع</th></tr></thead>
             <tbody id="usersBody"></tbody>
           </table>
@@ -302,11 +303,11 @@
     </section>
   </main>
 
-  <!-- پنجره سازنده فاکتور -->
+  <!-- مودال سازنده فاکتور -->
   <div id="invoiceBuilderModal" class="modal-backdrop no-print" onclick="if(event.target===this) closeInvoiceBuilder()">
     <div class="sheet-card">
       <div class="sheet-top">
-        <button class="secondary" onclick="closeInvoiceBuilder()">بستن</button>
+        <button class="secondary" onclick="closeInvoiceBuilder()">بازگشت به صفحه اصلی</button>
         <strong>فاکتور جدید / پیش‌فاکتور</strong>
         <div class="row-actions">
           <button class="secondary" onclick="openPrintSheet()">چاپ / PDF</button>
@@ -356,11 +357,11 @@
     </div>
   </div>
 
-  <!-- پنجره آیتم جدید -->
+  <!-- مودال آیتم جدید -->
   <div id="itemEditorModal" class="modal-backdrop no-print" onclick="if(event.target===this) closeItemEditor()">
     <div class="sheet-card" style="max-width:520px">
       <div class="sheet-top">
-        <button class="secondary" onclick="closeItemEditor()">انصراف</button>
+        <button class="secondary" onclick="returnHomeFromModals()">بازگشت به صفحه اصلی</button>
         <strong>آیتم جدید</strong>
         <button class="ok" onclick="saveItemEditor()">افزودن</button>
       </div>
@@ -375,11 +376,11 @@
     </div>
   </div>
 
-  <!-- پنجره خروجی چاپی فاکتور -->
+  <!-- مودال خروجی چاپی فاکتور -->
   <div id="printSheetModal" class="modal-backdrop" onclick="if(event.target===this) closePrintSheet()">
     <div class="sheet-card">
       <div class="sheet-top no-print">
-        <button class="secondary" onclick="closePrintSheet()">بازگشت</button>
+        <button class="secondary" onclick="returnHomeFromModals()">بازگشت به صفحه اصلی</button>
         <strong id="ps_title">فاکتور #</strong>
         <button class="ok" onclick="window.print()">چاپ / PDF</button>
       </div>
@@ -410,6 +411,17 @@
       if (!rolesAttr) return true;
       return rolesAttr.split(',').map((s) => s.trim()).includes(currentRole);
     }
+    function goHome() {
+      returnHomeFromModals();
+      switchTab('service-status');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function returnHomeFromModals() {
+      ['invoiceBuilderModal', 'itemEditorModal', 'printSheetModal'].forEach((id) => {
+        document.getElementById(id)?.classList.remove('open');
+      });
+    }
+
     async function login() {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
@@ -450,7 +462,7 @@
       const tabEl = document.querySelector(`.tab[data-tab="${name}"]`);
       if (!tabEl || !canAccess(tabEl.dataset.roles)) name = 'service-status';
       document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
-      ['service-status', 'contract-info', 'adhoc', 'buildings', 'extras', 'payments', 'invoices', 'users'].forEach((k) => {
+      ['service-status', 'contract-info', 'adhoc', 'payments', 'users'].forEach((k) => {
         const el = document.getElementById('tab-' + k);
         if (el) el.style.display = (k === name && canAccess(el.dataset.roles)) ? 'block' : 'none';
       });
@@ -483,15 +495,15 @@
       renderServiceStatus();
       renderContractInfo();
       renderAdhoc();
-      renderBuildings();
-      renderExtras();
-      renderPayments();
-      renderInvoices();
+      renderPaymentsExcel();
     }
 
+    function paidSumByBuilding(bId) {
+      return payments.filter((p) => String(p.building_id) === String(bId)).reduce((s, p) => s + Number(p.amount || 0), 0);
+    }
     function isBuildingPaid(bId) {
       if (paidStatusMap[String(bId)]) return true;
-      return payments.some((p) => String(p.building_id) === String(bId) && Number(p.amount || 0) > 0);
+      return paidSumByBuilding(bId) > 0;
     }
 
     function renderKPIs() {
@@ -500,9 +512,9 @@
       const totalExtras = extras.reduce((s, e) => s + Number(e.amount || 0), 0);
       const totalAdhoc = adhocList.reduce((s, a) => s + Number(a.cost || 0), 0);
       let html = `
-        <div class="kpi"><div class="label">تعداد ساختمان‌ها / قراردادها</div><div class="val">${fmt(buildings.length)}</div></div>
+        <div class="kpi"><div class="label">تعداد قراردادها</div><div class="val">${fmt(buildings.length)}</div></div>
         <div class="kpi"><div class="label">سرویس انجام‌شده</div><div class="val">${fmt(doneCount)}</div></div>
-        <div class="kpi"><div class="label">خرابی / سرویس موردی</div><div class="val">${fmt(adhocList.length)}</div></div>
+        <div class="kpi"><div class="label">سرویس و خرابی موردی</div><div class="val">${fmt(adhocList.length)}</div></div>
       `;
       if (canAccess('admin,partner,secretary')) {
         html += `<div class="kpi"><div class="label">جمع قرارداد + اضافه + موردی</div><div class="val">${fmt(totalFees + totalExtras + totalAdhoc)}</div></div>`;
@@ -512,45 +524,88 @@
 
     function renderSelects() {
       const opts = buildings.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
-      document.getElementById('e_building').innerHTML = opts;
       document.getElementById('p_building').innerHTML = opts;
       document.getElementById('ib_building').innerHTML = opts;
     }
 
-    /* رندر پنجره ۱: وضعیت سرویس‌ها */
     function renderServiceStatus() {
       const q = (document.getElementById('statusSearch')?.value || '').trim();
       const list = buildings.filter((b) => !q || String(b.name || '').includes(q) || String(b.address || '').includes(q));
-      document.getElementById('serviceStatusBody').innerHTML = list.map((b) => {
+      document.getElementById('serviceStatusBody').innerHTML = list.map((b, idx) => {
         const isDone = b.status === 'done';
         const isPaid = isBuildingPaid(b.id);
         return `
           <tr>
+            <td>${fmt(idx + 1)}</td>
             <td><strong>${esc(b.name || '-')}</strong></td>
             <td>${esc(b.address || '-')}</td>
-            <td>${fmt(b.monthly_fee || 0)} تومان</td>
+            <td>${fmt(b.stops || 0)}</td>
+            <td>${fmt(b.monthly_fee || 0)}</td>
             <td><span class="badge ${isDone ? 'ok' : 'warn'}">${isDone ? 'انجام شد' : 'در انتظار سرویس'}</span></td>
             <td>${esc(b.last_service_jalali || '-')}</td>
             <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'پرداخت نشده'}</span></td>
             <td class="no-print">
               <div class="row-actions">
-                <button class="${isDone ? 'amber' : 'ok'}" onclick="toggleServiceStatus('${b.id}','${isDone ? 'pending' : 'done'}')">${isDone ? 'ثبت انتظار' : 'ثبت سرویس (انجام شد)'}</button>
-                <button class="secondary" onclick="markFinancialPaid('${b.id}')">${isPaid ? 'ثبت پرداخت ✓' : 'وضعیت مالی: پرداخت شد'}</button>
+                <button class="${isDone ? 'amber' : 'ok'}" onclick="toggleServiceStatus('${b.id}','${isDone ? 'pending' : 'done'}')">${isDone ? 'انتظار' : 'ثبت سرویس'}</button>
+                <button class="secondary" onclick="markFinancialPaid('${b.id}')">پرداخت شد</button>
                 <button onclick="openInvoiceBuilder('${b.id}')">فاکتور</button>
               </div>
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">هنوز قراردادی ثبت نشده است</td></tr>';
+      }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">سرویسی ثبت نشده است</td></tr>';
+    }
+
+    function renderContractInfo() {
+      document.getElementById('contractInfoBody').innerHTML = buildings.map((b, idx) => {
+        const isPaid = isBuildingPaid(b.id);
+        return `
+          <tr>
+            <td>${fmt(idx + 1)}</td>
+            <td><strong>${esc(b.name || '-')}</strong></td>
+            <td>${esc(b.address || '-')}</td>
+            <td>${fmt(b.stops || 0)}</td>
+            <td>${fmt(b.monthly_fee || 0)}</td>
+            <td><span class="badge ${b.status === 'done' ? 'ok' : 'warn'}">${b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس'}</span></td>
+            <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'پرداخت نشده'}</span></td>
+            <td>${esc(b.note || '-')}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">قراردادی ثبت نشده است</td></tr>';
+    }
+
+    function renderPaymentsExcel() {
+      if (!canAccess('admin,partner,secretary')) return;
+      document.getElementById('paymentsExcelBody').innerHTML = buildings.map((b, idx) => {
+        const fee = Number(b.monthly_fee || 0);
+        const paid = paidSumByBuilding(b.id);
+        const isPaid = isBuildingPaid(b.id);
+        const rem = Math.max(0, fee - paid);
+        return `
+          <tr>
+            <td>${fmt(idx + 1)}</td>
+            <td><strong>${esc(b.name || '-')}</strong></td>
+            <td><span class="badge ${b.status === 'done' ? 'ok' : 'warn'}">${b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس'}</span></td>
+            <td>${esc(b.last_service_jalali || '-')}</td>
+            <td>${fmt(fee)}</td>
+            <td>${fmt(paid)}</td>
+            <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'مانده: ' + fmt(rem)}</span></td>
+            <td class="no-print">
+              <div class="row-actions">
+                <button class="ok" onclick="markFinancialPaid('${b.id}')">ثبت پرداخت شد</button>
+                <button onclick="openInvoiceBuilder('${b.id}')">فاکتور</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">سرویسی ثبت نشده است</td></tr>';
     }
 
     async function toggleServiceStatus(id, nextStatus) {
-      const payload = nextStatus === 'done'
-        ? { status: 'done', last_service_jalali: jalaliToday() }
-        : { status: 'pending' };
+      const payload = nextStatus === 'done' ? { status: 'done', last_service_jalali: jalaliToday() } : { status: 'pending' };
       const { error } = await sb.from('buildings').update(payload).eq('id', id);
-      if (error) return showMsg('خطا در ثبت وضعیت سرویس: ' + error.message, 'err');
-      showMsg(nextStatus === 'done' ? 'سرویس با وضعیت «انجام شد» ثبت گردید.' : 'وضعیت به «در انتظار سرویس» تغییر کرد.');
+      if (error) return showMsg('خطا: ' + error.message, 'err');
+      showMsg('وضعیت سرویس ثبت شد.');
       await loadAll();
     }
 
@@ -558,99 +613,14 @@
       const b = buildings.find((x) => String(x.id) === String(id));
       paidStatusMap[String(id)] = true;
       localStorage.setItem('fartak_paid_map_v1', JSON.stringify(paidStatusMap));
-
       if (canAccess('admin,partner,secretary') && Number(b?.monthly_fee || 0) > 0) {
         const already = payments.some((p) => String(p.building_id) === String(id) && p.jalali_date === jalaliToday());
         if (!already) {
-          await sb.from('payments').insert({
-            building_id: id,
-            amount: Number(b.monthly_fee || 0),
-            note: 'ثبت خودکار از وضعیت مالی (پرداخت شد)',
-            jalali_date: jalaliToday()
-          });
+          await sb.from('payments').insert({ building_id: id, amount: Number(b.monthly_fee || 0), note: 'ثبت پرداخت شد', jalali_date: jalaliToday() });
         }
       }
       showMsg(`وضعیت مالی «${b?.name || 'ساختمان'}» به پرداخت شد تغییر یافت.`);
       await loadAll();
-    }
-
-    /* رندر پنجره ۲: وضعیت قرارداد و اطلاعات ساختمان */
-    function renderContractInfo() {
-      document.getElementById('contractInfoBody').innerHTML = buildings.map((b) => {
-        const isPaid = isBuildingPaid(b.id);
-        return `
-          <tr>
-            <td><strong>${esc(b.name || '-')}</strong></td>
-            <td>${esc(b.address || '-')}</td>
-            <td>${fmt(b.stops || 0)} توقف</td>
-            <td>${fmt(b.monthly_fee || 0)}</td>
-            <td><span class="badge ${b.status === 'done' ? 'ok' : 'warn'}">${b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس'}</span></td>
-            <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'در انتظار پرداخت'}</span></td>
-            <td>${esc(b.note || '-')}</td>
-          </tr>
-        `;
-      }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">اطلاعاتی ثبت نشده است</td></tr>';
-    }
-
-    /* رندر پنجره ۳: سرویس و خرابی‌های موردی */
-    function addAdhoc() {
-      const project = document.getElementById('a_project').value.trim();
-      const desc = document.getElementById('a_desc').value.trim();
-      const cost = Number(document.getElementById('a_cost').value || 0);
-      const date = document.getElementById('a_date').value.trim() || jalaliToday();
-      if (!project || !desc) return showMsg('نام پروژه و شرح خدمات موردی را وارد کنید.', 'err');
-      adhocList.unshift({ id: 'adhoc_' + Date.now(), project, desc, cost, date, status: 'pending' });
-      localStorage.setItem('fartak_adhoc_v1', JSON.stringify(adhocList));
-      ['a_project', 'a_desc', 'a_date'].forEach((id) => document.getElementById(id).value = '');
-      document.getElementById('a_cost').value = '0';
-      showMsg('سرویس / خرابی موردی ثبت شد.');
-      renderAdhoc(); renderKPIs();
-    }
-
-    function toggleAdhocStatus(id) {
-      const item = adhocList.find((x) => x.id === id);
-      if (!item) return;
-      item.status = item.status === 'done' ? 'pending' : 'done';
-      localStorage.setItem('fartak_adhoc_v1', JSON.stringify(adhocList));
-      renderAdhoc();
-    }
-
-    function deleteAdhoc(id) {
-      adhocList = adhocList.filter((x) => x.id !== id);
-      localStorage.setItem('fartak_adhoc_v1', JSON.stringify(adhocList));
-      renderAdhoc(); renderKPIs();
-    }
-
-    function renderAdhoc() {
-      document.getElementById('adhocBody').innerHTML = adhocList.map((a) => `
-        <tr>
-          <td>${esc(a.date)}</td>
-          <td><strong>${esc(a.project)}</strong></td>
-          <td>${esc(a.desc)}</td>
-          <td>${fmt(a.cost)}</td>
-          <td><span class="badge ${a.status === 'done' ? 'ok' : 'warn'}">${a.status === 'done' ? 'انجام شد' : 'در انتظار'}</span></td>
-          <td class="no-print">
-            <div class="row-actions">
-              <button class="secondary" onclick="toggleAdhocStatus('${a.id}')">${a.status === 'done' ? 'در انتظار' : 'انجام شد'}</button>
-              <button class="warn" onclick="deleteAdhoc('${a.id}')">حذف</button>
-            </div>
-          </td>
-        </tr>
-      `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">هنوز سرویس موردی ثبت نشده است</td></tr>';
-    }
-
-    function renderBuildings() {
-      document.getElementById('buildingsBody').innerHTML = buildings.map((b) => `
-        <tr>
-          <td><strong>${esc(b.name || '')}</strong></td>
-          <td>${esc(b.address || '-')}</td>
-          <td>${fmt(b.stops || 0)}</td>
-          <td>${fmt(b.monthly_fee || 0)}</td>
-          <td><span class="badge ${b.status === 'done' ? 'ok' : 'warn'}">${b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس'}</span></td>
-          <td>${esc(b.last_service_jalali || '-')}</td>
-          <td class="no-print"><div class="row-actions"><button onclick="toggleServiceStatus('${b.id}','done')">ثبت انجام</button><button class="secondary" onclick="openInvoiceBuilder('${b.id}')">فاکتور</button></div></td>
-        </tr>
-      `).join('');
     }
 
     async function saveBuilding() {
@@ -665,19 +635,47 @@
       if (error) return showMsg('خطا: ' + error.message, 'err');
       ['b_name', 'b_address', 'b_note'].forEach((id) => document.getElementById(id).value = '');
       document.getElementById('b_fee').value = '0';
-      showMsg('ساختمان و قرارداد ذخیره شد و در سایر پنجره‌ها به‌روز شد.');
+      showMsg('قرارداد ثبت شد و در سایر پنجره‌ها به‌روز گردید.');
       await loadAll();
     }
 
-    async function addExtra() {
-      const building_id = document.getElementById('e_building').value;
-      const title = document.getElementById('e_title').value.trim();
-      const amount = Number(document.getElementById('e_amount').value || 0);
-      if (!building_id || !title) return showMsg('ساختمان و شرح را کامل کنید', 'err');
-      const { error } = await sb.from('extra_services').insert({ building_id, title, amount, jalali_date: jalaliToday() });
-      if (error) return showMsg('خطا: ' + error.message, 'err');
-      document.getElementById('e_title').value = ''; document.getElementById('e_amount').value = '0';
-      showMsg('خدمت اضافه ثبت شد.'); await loadAll();
+    function addAdhoc() {
+      const project = document.getElementById('a_project').value.trim();
+      const desc = document.getElementById('a_desc').value.trim();
+      const cost = Number(document.getElementById('a_cost').value || 0);
+      const date = document.getElementById('a_date').value.trim() || jalaliToday();
+      if (!project || !desc) return showMsg('نام پروژه و شرح خدمات را وارد کنید.', 'err');
+      adhocList.unshift({ id: 'adhoc_' + Date.now(), project, desc, cost, date, status: 'pending' });
+      localStorage.setItem('fartak_adhoc_v1', JSON.stringify(adhocList));
+      ['a_project', 'a_desc', 'a_date'].forEach((id) => document.getElementById(id).value = '');
+      document.getElementById('a_cost').value = '0';
+      showMsg('سرویس موردی ثبت شد.');
+      renderAdhoc(); renderKPIs();
+    }
+    function toggleAdhocStatus(id) {
+      const item = adhocList.find((x) => x.id === id);
+      if (!item) return;
+      item.status = item.status === 'done' ? 'pending' : 'done';
+      localStorage.setItem('fartak_adhoc_v1', JSON.stringify(adhocList));
+      renderAdhoc();
+    }
+    function deleteAdhoc(id) {
+      adhocList = adhocList.filter((x) => x.id !== id);
+      localStorage.setItem('fartak_adhoc_v1', JSON.stringify(adhocList));
+      renderAdhoc(); renderKPIs();
+    }
+    function renderAdhoc() {
+      document.getElementById('adhocBody').innerHTML = adhocList.map((a, idx) => `
+        <tr>
+          <td>${fmt(idx + 1)}</td>
+          <td>${esc(a.date)}</td>
+          <td><strong>${esc(a.project)}</strong></td>
+          <td>${esc(a.desc)}</td>
+          <td>${fmt(a.cost)}</td>
+          <td><span class="badge ${a.status === 'done' ? 'ok' : 'warn'}">${a.status === 'done' ? 'انجام شد' : 'در انتظار'}</span></td>
+          <td class="no-print"><div class="row-actions"><button class="secondary" onclick="toggleAdhocStatus('${a.id}')">${a.status === 'done' ? 'در انتظار' : 'انجام شد'}</button><button class="warn" onclick="deleteAdhoc('${a.id}')">حذف</button></div></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">موردی ثبت نشده است</td></tr>';
     }
 
     async function addPayment() {
@@ -689,7 +687,8 @@
       const { error } = await sb.from('payments').insert({ building_id, amount, note, jalali_date: jalaliToday() });
       if (error) return showMsg('خطا: ' + error.message, 'err');
       document.getElementById('p_amount').value = '0'; document.getElementById('p_note').value = '';
-      showMsg('واریزی ثبت شد.'); await loadAll();
+      showMsg('واریزی ثبت شد.');
+      await loadAll();
     }
 
     async function assignRoleByEmail() {
@@ -700,15 +699,15 @@
       const { error } = await sb.rpc('set_user_role_by_email', { target_email, target_role });
       if (error) return showMsg('خطا: ' + error.message, 'err');
       document.getElementById('u_email').value = '';
-      showMsg(`نقش ${ROLE_LABELS[target_role]} برای ${target_email} ثبت شد.`); await loadAll();
+      showMsg(`نقش ${ROLE_LABELS[target_role]} برای ${target_email} ثبت شد.`);
+      await loadAll();
     }
-
     async function quickChangeRole(email, role) {
       const { error } = await sb.rpc('set_user_role_by_email', { target_email: email, target_role: role });
       if (error) return showMsg('خطا: ' + error.message, 'err');
-      showMsg(`نقش ${email} به ${ROLE_LABELS[role]} تغییر کرد.`); await loadAll();
+      showMsg(`نقش ${email} به ${ROLE_LABELS[role]} تغییر کرد.`);
+      await loadAll();
     }
-
     function renderUsers() {
       document.getElementById('usersBody').innerHTML = usersList.map((u) => `
         <tr><td>${esc(u.email || u.id)}</td><td><span class="badge ok">${ROLE_LABELS[u.role] || esc(u.role)}</span></td>
@@ -721,30 +720,22 @@
       `).join('');
     }
 
-    const nameById = (id) => buildings.find((b) => String(b.id) === String(id))?.name || '-';
-    function renderExtras() {
-      document.getElementById('extrasBody').innerHTML = extras.map((e) => `<tr><td>${esc(e.jalali_date || '-')}</td><td>${esc(nameById(e.building_id))}</td><td>${esc(e.title || '')}</td><td>${fmt(e.amount)}</td></tr>`).join('');
-    }
-    function renderPayments() {
-      if (!canAccess('admin,partner,secretary')) return;
-      document.getElementById('paymentsBody').innerHTML = payments.map((p) => `<tr><td>${esc(p.jalali_date || '-')}</td><td>${esc(nameById(p.building_id))}</td><td>${fmt(p.amount)}</td><td>${esc(p.note || '')}</td></tr>`).join('');
-    }
-    function renderInvoices() {
-      if (!canAccess('admin,partner,secretary')) return;
-      document.getElementById('invoicesBody').innerHTML = invoices.map((inv) => `
-        <tr>
-          <td>#${fmt(inv.number)}</td>
-          <td>${esc(nameById(inv.customer_id))}</td>
-          <td>${esc(inv.date)}</td>
-          <td><span class="badge ${inv.status === 'paid' ? 'ok' : 'warn'}">${inv.status === 'paid' ? 'تسویه شده' : 'تسویه نشده'}</span></td>
-          <td>${fmt(inv.payable)}</td>
-          <td class="no-print"><div class="row-actions"><button class="secondary" onclick="openInvoiceBuilder('${inv.customer_id}','${inv.id}')">ویرایش</button><button onclick="openPrintSheet('${inv.id}')">چاپ / PDF</button></div></td>
-        </tr>
-      `).join('');
+    function exportExcelCSV(mode) {
+      const rows = mode === 'payments'
+        ? [['ردیف', 'پروژه', 'وضعیت سرویس', 'آخرین سرویس', 'قرارداد ماهانه', 'جمع واریزی', 'وضعیت مالی'],
+           ...buildings.map((b, i) => [i + 1, b.name, b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس', b.last_service_jalali || '-', b.monthly_fee || 0, paidSumByBuilding(b.id), isBuildingPaid(b.id) ? 'پرداخت شد' : 'پرداخت نشده'])]
+        : [['ردیف', 'پروژه', 'آدرس', 'توقف', 'قرارداد ماهانه', 'وضعیت سرویس', 'آخرین سرویس', 'وضعیت مالی'],
+           ...buildings.map((b, i) => [i + 1, b.name, b.address || '-', b.stops || 0, b.monthly_fee || 0, b.status === 'done' ? 'انجام شد' : 'در انتظار سرویس', b.last_service_jalali || '-', isBuildingPaid(b.id) ? 'پرداخت شد' : 'پرداخت نشده'])];
+      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = mode === 'payments' ? 'fartak-payments.csv' : 'fartak-services.csv';
+      a.click();
     }
 
     function openInvoiceBuilder(buildingId = null, invId = null) {
-      if (!buildings.length) return showMsg('ابتدا یک ساختمان ثبت کنید.', 'err');
+      if (!buildings.length) return showMsg('ابتدا یک قرارداد/ساختمان ثبت کنید.', 'err');
       renderSelects();
       const sel = document.getElementById('ib_building');
       const existing = invId ? invoices.find((x) => x.id === invId) : null;
@@ -820,7 +811,7 @@
       const idx = invoices.findIndex((x) => x.id === rec.id);
       if (idx >= 0) invoices[idx] = rec; else invoices.unshift(rec);
       localStorage.setItem('fartak_invoices_v1', JSON.stringify(invoices));
-      closeInvoiceBuilder(); renderInvoices(); showMsg('فاکتور ذخیره شد.');
+      closeInvoiceBuilder(); showMsg('فاکتور ذخیره شد.');
     }
     function openPrintSheet(invId = null) {
       const inv = invId ? invoices.find((x) => x.id === invId) : null;
