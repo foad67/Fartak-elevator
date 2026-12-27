@@ -15,13 +15,13 @@
     body{margin:0;background:var(--bg);color:var(--text)}
     header{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .brand{font-weight:800;font-size:16px}.sub{font-size:12px;color:var(--muted)}
-    .container{max-width:1120px;margin:0 auto;padding:16px}
+    .container{max-width:1160px;margin:0 auto;padding:16px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
     .kpi{background:var(--card-2);border-radius:12px;padding:12px}.kpi .label{font-size:12px;color:var(--muted)}.kpi .val{font-size:18px;font-weight:700;margin-top:4px}
     label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
     input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:var(--text)}
-    button{border:0;border-radius:10px;padding:8px 12px;background:var(--accent);color:#06131f;font-weight:700;cursor:pointer;font-size:12.5px}
+    button{border:0;border-radius:10px;padding:8px 11px;background:var(--accent);color:#06131f;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap}
     button.secondary{background:var(--card-2);color:var(--text);border:1px solid var(--border)}
     button.ok{background:var(--ok);color:#052e16}
     button.warn{background:#dc2626;color:#fff}
@@ -45,6 +45,7 @@
     .msg{padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;display:none}.msg.show{display:block}
     .msg.ok{background:rgba(34,197,94,.18);border:1px solid var(--ok)}.msg.err{background:rgba(239,68,68,.18);border:1px solid #ef4444}
     .row-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .op-inline{display:inline-flex;gap:6px;flex-wrap:nowrap;align-items:center;white-space:nowrap}
 
     /* مودال ماژول فاکتور */
     .modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.84);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto}
@@ -107,21 +108,21 @@
     <section id="appCard" style="display:none">
       <div class="grid" id="kpiGrid"></div>
 
-      <!-- نوار پنجره‌های بالای صفحه (بدون تب‌های حذف‌شده) -->
+      <!-- نوار پنجره‌های بالای صفحه -->
       <div class="tabs no-print">
         <div class="tab highlight active" data-tab="service-status" onclick="switchTab('service-status')">وضعیت سرویس‌ها</div>
         <div class="tab highlight" data-tab="contract-info" onclick="switchTab('contract-info')">وضعیت قرارداد و اطلاعات ساختمان</div>
         <div class="tab highlight" data-tab="adhoc" onclick="switchTab('adhoc')">سرویس و خرابی‌های موردی</div>
-        <div class="tab" data-tab="payments" onclick="switchTab('payments')" data-roles="admin,partner,secretary">واریزی‌ها و مالی</div>
+        <div class="tab" data-tab="payments" onclick="switchTab('payments')" data-roles="admin,partner,secretary">گزارش مالی</div>
         <div class="tab" data-tab="users" onclick="switchTab('users')" data-roles="admin">مدیریت کاربران و نقش‌ها</div>
       </div>
 
-      <!-- ۱. پنجره وضعیت سرویس‌ها (نمایش اکسل‌مانند) -->
+      <!-- ۱. پنجره وضعیت سرویس‌ها -->
       <div id="tab-service-status" class="card">
         <div class="panel-head">
           <div>
             <h3 style="margin:0">وضعیت سرویس‌ها (نمای اکسل)</h3>
-            <div class="sub">کلیه سرویس‌های ثبت‌شده در قراردادها با امکان تغییر وضعیت، ثبت مالی و صدور فاکتور</div>
+            <div class="sub">کلیه سرویس‌های ثبت‌شده در قراردادها؛ در صورت انجام سرویس، مبلغ آن به‌صورت خودکار در فاکتور اعمال می‌شود.</div>
           </div>
           <div class="row-actions no-print">
             <input id="statusSearch" placeholder="جستجو نام یا آدرس..." style="max-width:210px" oninput="renderServiceStatus()" />
@@ -231,11 +232,11 @@
         </div>
       </div>
 
-      <!-- ۴. پنجره واریزی‌ها و مالی (نمایش اکسل‌مانند کلیه سرویس‌های ثبت‌شده) -->
+      <!-- ۴. پنجره گزارش مالی -->
       <div id="tab-payments" class="card" style="display:none" data-roles="admin,partner,secretary">
         <div class="panel-head">
           <div>
-            <h3 style="margin:0">واریزی‌ها و مالی (نمای اکسل سرویس‌ها)</h3>
+            <h3 style="margin:0">گزارش مالی (نمای اکسل سرویس‌ها)</h3>
             <div class="sub">نمایش یکپارچه کلیه سرویس‌های ثبت‌شده همراه با قرارداد، واریزی‌ها، مانده حساب و ثبت واریزی جدید</div>
           </div>
           <div class="row-actions no-print">
@@ -324,7 +325,7 @@
       </div>
 
       <div class="sec">
-        <div class="kv"><span>طرف حساب</span><select id="ib_building" onchange="calcIB()"></select></div>
+        <div class="kv"><span>طرف حساب</span><select id="ib_building" onchange="onInvoiceBuildingChange()"></select></div>
       </div>
 
       <div class="sec">
@@ -545,7 +546,7 @@
             <td>${esc(b.last_service_jalali || '-')}</td>
             <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'پرداخت نشده'}</span></td>
             <td class="no-print">
-              <div class="row-actions">
+              <div class="op-inline">
                 <button class="${isDone ? 'amber' : 'ok'}" onclick="toggleServiceStatus('${b.id}','${isDone ? 'pending' : 'done'}')">${isDone ? 'انتظار' : 'ثبت سرویس'}</button>
                 <button class="secondary" onclick="markFinancialPaid('${b.id}')">پرداخت شد</button>
                 <button onclick="openInvoiceBuilder('${b.id}')">فاکتور</button>
@@ -591,8 +592,8 @@
             <td>${fmt(paid)}</td>
             <td><span class="badge ${isPaid ? 'ok' : 'err'}">${isPaid ? 'پرداخت شد' : 'مانده: ' + fmt(rem)}</span></td>
             <td class="no-print">
-              <div class="row-actions">
-                <button class="ok" onclick="markFinancialPaid('${b.id}')">ثبت پرداخت شد</button>
+              <div class="op-inline">
+                <button class="ok" onclick="markFinancialPaid('${b.id}')">پرداخت شد</button>
                 <button onclick="openInvoiceBuilder('${b.id}')">فاکتور</button>
               </div>
             </td>
@@ -673,7 +674,7 @@
           <td>${esc(a.desc)}</td>
           <td>${fmt(a.cost)}</td>
           <td><span class="badge ${a.status === 'done' ? 'ok' : 'warn'}">${a.status === 'done' ? 'انجام شد' : 'در انتظار'}</span></td>
-          <td class="no-print"><div class="row-actions"><button class="secondary" onclick="toggleAdhocStatus('${a.id}')">${a.status === 'done' ? 'در انتظار' : 'انجام شد'}</button><button class="warn" onclick="deleteAdhoc('${a.id}')">حذف</button></div></td>
+          <td class="no-print"><div class="op-inline"><button class="secondary" onclick="toggleAdhocStatus('${a.id}')">${a.status === 'done' ? 'در انتظار' : 'انجام شد'}</button><button class="warn" onclick="deleteAdhoc('${a.id}')">حذف</button></div></td>
         </tr>
       `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">موردی ثبت نشده است</td></tr>';
     }
@@ -730,8 +731,33 @@
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = mode === 'payments' ? 'fartak-payments.csv' : 'fartak-services.csv';
+      a.download = mode === 'payments' ? 'fartak-financial-report.csv' : 'fartak-services.csv';
       a.click();
+    }
+
+    function applyDoneServiceFeeToInvoice(b) {
+      if (!b || b.status !== 'done') return;
+      const feeRial = Number(b.monthly_fee || 0) * 10;
+      const exists = ibItems.some((it) => it.autoServiceFee === true);
+      if (!exists) {
+        ibItems.unshift({
+          name: `سرویس و نگهداری ماهانه (${b.name || ''})`,
+          qty: 1,
+          unit: 'سرویس',
+          price: feeRial,
+          discount: 0,
+          desc: b.last_service_jalali ? `تاریخ انجام: ${b.last_service_jalali}` : 'انجام شد',
+          autoServiceFee: true
+        });
+      }
+    }
+
+    function onInvoiceBuildingChange() {
+      const b = buildings.find((x) => String(x.id) === String(document.getElementById('ib_building').value));
+      ibItems = ibItems.filter((it) => !it.autoServiceFee);
+      applyDoneServiceFeeToInvoice(b);
+      renderIBItems();
+      calcIB();
     }
 
     function openInvoiceBuilder(buildingId = null, invId = null) {
@@ -754,6 +780,9 @@
         ['ib_vat', 'ib_doc_disc', 'ib_round', 'ib_check', 'ib_cash'].forEach((id) => document.getElementById(id).value = '0');
         document.getElementById('ib_note').value = '';
       }
+      const selectedBuilding = buildings.find((x) => String(x.id) === String(sel.value));
+      applyDoneServiceFeeToInvoice(selectedBuilding);
+
       document.getElementById('ib_num').textContent = ibNumber;
       syncIBStatus(); renderIBItems(); calcIB();
       document.getElementById('invoiceBuilderModal').classList.add('open');
